@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061432">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="星翼四重奏">
+  <meta name="description" content="四位機師、三架戰機，一起越過五個戰區。貼近彈幕蓄能，在破曉之前擊破晨星。免費瀏覽器飛行射擊遊戲，支援鍵盤、手把、滑鼠與觸控。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="星翼四重奏  ✦  Starwing Quartet">
+  <meta property="og:description" content="挑一位機師，一起穿越五個戰區。飛得越貼近敵彈，大絕就來得越快。">
+  <meta property="og:image" content="https://twk0672005.github.io/starwing-quartet/sky.webp">
+  <title>星翼四重奏  ✦  Starwing Quartet</title>
+  <link rel="icon" type="image/png" href="index.icon.png">
+  <link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+  <link rel="preload" href="sky.webp" as="image">
+  <link rel="preload" href="logo.webp" as="image">
+  <style>
+    :root {--cut:clamp(50px,7svh,72px);--safe-x:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;color:#f8fdff;background:#061432}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+      background:repeating-linear-gradient(116deg,#3482b008 0 1px,transparent 1px 36px),radial-gradient(ellipse at 45% 10%,#174581 0,#081c44 50%,#040d23 98%)}
+    #deck{width:min(calc(100vw - 2 * var(--safe-x)),calc((100dvh - var(--cut) - env(safe-area-inset-bottom,0px)) * 16 / 9));flex:none}
+    #frame{isolation:isolate;position:relative;aspect-ratio:16 / 9;background:#0e2150;box-shadow:0 6px 62px #020914a8;overflow:hidden;container-type:inline-size}
+    #canvas{width:100%!important;height:100%!important;display:block;outline:0;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+    #frame:is(:fullscreen,:-webkit-full-screen){width:100%;height:100%;background:#030d22;display:grid;place-items:center}
+    #frame:is(:fullscreen,:-webkit-full-screen) #canvas{width:min(100vw,177.77778dvh)!important;height:min(100dvh,56.25vw)!important}
+    #status{position:absolute;inset:0;display:flex;flex-direction:column;background:#1d73cd url('sky.webp') center/cover no-repeat}
+    #status[hidden],[hidden]{display:none!important}
+    #status .logo{position:absolute;width:37%;top:6%;left:1.1%;filter:drop-shadow(0px 4px 2px #00215a3b)}
+    .plate{position:absolute;top:48%;left:3.5%;width:27%;padding:1.25cqw 1.85cqw 1.45cqw;transform:skew(-9deg);background:linear-gradient(103deg,#071738f7,#113e75ed);border-left:0.32cqw solid #ffe566;box-shadow:0 0.52cqw 0 #0758a8aa}
+    .plate>*{transform:skew(9deg)}
+    .plate .label{display:flex;align-items:center;justify-content:space-between;font-size:1.56cqw;letter-spacing:.02em}
+    #amount{color:#ffe668;font-variant-numeric:tabular-nums;font-weight:800}
+    progress{display:block;margin:1cqw auto .88cqw;background:#426086;border:none;width:100%;height:.58cqw;appearance:none;accent-color:#71f5ff;color:#71f5ff}
+    progress::-webkit-progress-bar{background:#426086}progress::-webkit-progress-value{background:linear-gradient(90deg,#67eaff,#fff683)}
+    progress::-moz-progress-bar{background:#71f5ff}
+    #hint{font-size:1.1cqw;line-height:1.5;margin:0;color:#e4f6ff}
+    #status.failed .plate{width:min(51cqw,700px);top:36%;left:3.5%;transform:none}
+    #status.failed .plate>*{transform:none}#status.failed #hint{font-size:clamp(13px,1.5cqw,21px);margin:1cqw 0 1.6cqw}
+    #status.failed #message{font-size:clamp(17px,2cqw,28px)}
+    .tip{position:absolute;bottom:0;inset-inline:0;display:flex;justify-content:space-between;align-items:center;padding:1.3cqw 3.2cqw;font-weight:700;font-size:1.4cqw;background:linear-gradient(90deg,#082750ee,#143465bb)}
+    .tip span:last-child{color:#ffe46e;font-style:italic;letter-spacing:.11em;font-size:1.11cqw}
+    #bar{display:flex;justify-content:space-between;align-items:center;height:var(--cut);padding-inline:clamp(5px,1.2vw,20px);gap:6px}
+    #brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:#eafaff;font-size:clamp(12px,1.1vw,18px);font-weight:800;letter-spacing:.09em}
+    #brand i{display:block;width:4px;height:1.15em;transform:skew(-22deg);background:#39dcff;box-shadow:7px 0 #ffad5b,14px 0 #ff78c8,21px 0 #66edda;margin-right:23px}
+    #brand small{color:#93b3db;font-size:.76em;letter-spacing:.14em}
+    nav{display:flex;gap:clamp(2px,1vw,14px);align-items:center}
+    button,a{font:inherit;font-weight:600;cursor:pointer;color:#e5efff;user-select:none;text-decoration:none;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:.2em .62em;gap:.5em;border-radius:4px;font-size:clamp(13px,1vw,16px);touch-action:manipulation}
+    button:hover,a:hover{color:#ffdf69;background:#669ec824}button:focus-visible,a:focus-visible{outline:2px solid #ffda4d;outline-offset:1px}button:disabled{opacity:.48;cursor:wait}
+    button svg,a svg{width:1.17em;height:1.17em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+    #retry{background:#ffdd67;color:#08234b;padding-inline:1.5em}
+    #fallback{position:absolute;inset:0;display:grid;place-content:center;background:#132d5d;color:white;font-size:18px;text-align:center;padding:24px}
+    @media(max-width:920px){#brand small{display:none}}
+    @media(max-width:690px){#bar{justify-content:center}#brand{display:none}button,a{padding-inline:8px}}
+    @media(orientation:portrait){body{flex-direction:column}#deck{width:100vw}#status.failed .plate{width:90%;left:5%;top:12%}#status.failed .tip{display:none}}
+    @media(orientation:landscape) and (max-height:540px){
+      :root{--cut:0px}
+      body{padding-inline:env(safe-area-inset-left,0px) calc(44px + env(safe-area-inset-right,0px))}
+      #deck{width:min(100%,177.77778dvh)}
+      #bar{position:absolute;top:0;right:env(safe-area-inset-right,0px);width:44px;padding:0;justify-content:center;height:100dvh}
+      #brand,nav span{display:none}nav{flex-direction:column;gap:5px}nav button,nav a{padding:4px;min-width:44px;min-height:44px}button svg,a svg{width:20px;height:20px}
+    }
+    @media(forced-colors:active){.plate{border:2px solid}#brand i{display:none}}
+    #boarding{display:none}
+    @media(orientation:portrait) and (max-width:1024px){
+      #boarding{display:grid;justify-items:start;align-content:center;flex:1;gap:16px;padding:6vw;background:linear-gradient(116deg,#144888,#061632)}
+      #boarding b{font-size:clamp(21px,5.5vw,37px);color:#ffdb60;font-style:italic}
+      #boarding p{margin:0;line-height:1.75;color:#d0eaff;max-width:29em}
+      #boarding small{color:#80eaff;letter-spacing:.1em}
+    }
+    #dock{display:none}
+@media (orientation:portrait) and (max-width:1024px){
+  :root{--space:clamp(6px,1.13dvh,13px);--margin:clamp(13px,4.2vw,27px)}
+  body{justify-content:flex-start;min-height:100svh;overscroll-behavior-y:none;background:#061736}
+  #deck{width:100%;min-height:100svh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+  #bar{order:-1;flex:none;height:clamp(44px,6.25dvh,57px);display:flex;align-items:center;justify-content:space-between;padding-inline:var(--margin);background:linear-gradient(116deg,#0d315f,#071730)}
+  #bar #brand{display:flex;letter-spacing:.06em;font-size:14px}
+  #brand i{width:3.5px;margin-right:18px;box-shadow:6px 0 #ffad5b,12px 0 #ff78c8,18px 0 #66edda}
+  #brand small,#full,nav span{display:none}
+  nav{gap:2px}nav button,nav a{min-height:44px;min-width:44px}
+  nav svg,nav button svg,nav a svg{height:20px;width:20px}
+  #frame{width:100%;flex:none;max-height:51dvh;align-self:center;max-width:90.66dvh;box-shadow:none}
+  #status .plate{top:auto;bottom:5%;width:69%;min-height:32%;padding:1.6cqw 3cqw 2.8cqw}
+  #status .plate .label{font-size:clamp(13px,3.5cqw,19px)}
+  #status #hint{font-size:clamp(11px,2.8cqw,16px);line-height:1.32}
+  #status progress{height:1.15cqw}
+  #status .tip,#rotate{display:none}
+  #status.failed .plate{top:auto;bottom:4%;width:92%;left:4%}
+  #status.failed #message{font-size:17px}
+  #status.failed #hint{font-size:13px}
+  #retry{min-height:38px}
+  #dock{display:flex;flex:1 1 auto;min-height:0;container:console / size;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:var(--space);padding:clamp(10px,1.8dvh,22px) var(--margin) max(13px,env(safe-area-inset-bottom,0px));
+    border-top:3px solid #49d6ff;overflow-y:auto;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;
+    background:linear-gradient(119deg,transparent 0 68%,#16498360 68.1% 79%,transparent 79.15%),
+      repeating-linear-gradient(117deg,transparent 0 22px,#4081af15 22.5px 23px),
+      radial-gradient(ellipse 135% 95% at 0 0,#15548f 0,#0b3266 43%,#061634 100%);font-variant-numeric:tabular-nums}
+  #dock>*{flex-shrink:0;width:100%;max-width:610px;margin-inline:auto}
+  #dock .readout,.stats,.boardtop,.stepper,.album,.standing{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .readout::before{content:'';background:#ffda54;width:5px;height:1.35em;transform:skew(-12deg);box-shadow:7px 0 #49ddff;margin-right:10px}
+  .readout h2{flex:1;margin:0;font-size:clamp(19px,5vw,28px);letter-spacing:.06em;color:white}
+  .readout small{font-size:12px;font-weight:800;font-style:italic;color:#a9ecff;letter-spacing:.14em}
+  #dock .note{margin-block:0;font-size:clamp(14px,3.95vw,18px);line-height:1.65;color:#dfedff}
+  #dock button,#dock a{font-family:inherit;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    color:#0c305f;min-height:clamp(46px,6.5dvh,65px);font-size:clamp(16px,4.2vw,20px);font-weight:800;border-radius:5px;
+    background:linear-gradient(112deg,#fff,#d2eaff);box-shadow:inset 0 -3px #74bff2a6;border:1px solid #ebfbff;
+    transform:translateZ(0);touch-action:manipulation;letter-spacing:.04em}
+  #dock button:active{transform:translateY(1px);filter:brightness(.85)}
+  #dock button.soft,#dock button.pick,#dock a{color:#e7f8ff;border:1px solid #4f97c4aa;box-shadow:none;background:linear-gradient(115deg,#163e72ab,#092345df)}
+  #dock button.gold,#dock button.pick[aria-pressed=true]{
+    color:#091f45;background:linear-gradient(112deg,#ffca3c,#ffeb80);border-color:#fff4b6;box-shadow:inset 0 -3px #f8b42bc9}
+  #dock button.primary{font-size:clamp(21px,5.1vw,28px);min-height:clamp(56px,8dvh,84px)}
+  #dock button.primary::before{content:'';position:absolute;left:8%;width:32px;height:20px;background:#0a3671;clip-path:polygon(0 50%,37% 44%,53% 0,64% 0,58% 42%,97% 45%,100% 52%,58% 58%,66% 100%,54% 100%,37% 56%,0 60%)}
+  #dock .pair,#dock .crew,#dock .models,#dock .tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+  #dock .pair.action{grid-template-columns:1fr 2fr}
+  #dock .split{grid-template-columns:1.9fr 1fr}
+  #dock .models{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #dock button.cycle{font-size:clamp(14px,3.65vw,19px);padding-inline:4px}
+  #dock .crew{gap:6px}
+  #dock .crew button{position:relative;min-height:43px;font-size:clamp(14px,4vw,18px)}
+  #dock .crew button::before{content:"";width:4px;height:59%;position:absolute;left:6px;transform:skew(-9deg);background:#5eeaff}
+  #dock #crew1::before{background:#ff9859}
+  #dock #crew2::before{background:#ff87dd}
+  #dock #crew3::before{background:#54efca}
+  #dock button.pick[aria-pressed=true]{background:linear-gradient(108deg,#78eeff,#c4f7ff);box-shadow:inset 0 -3px #22c2ed;border-color:#c8ffff}
+  #dock #trait{min-height:2.94em;text-wrap:balance;line-height:1.47;color:#f4fcff}
+  #dock #armament{color:#ffdd69;font-weight:700}
+  #dock #craft-info,#dock #mission-info{font-size:clamp(13px,3.6vw,16px);color:#b9e8ff}
+  #dock .pilotbox small.warn{color:#ffe274;font-weight:900}
+  #dock .tracks button{font-size:clamp(14px,3.75vw,18px);min-height:44px;justify-content:flex-start;letter-spacing:0}
+  .album{padding:8px 0;font-size:19px}.album small{font-size:14px;color:#d7eeff}
+  #dock .stepper{display:grid;grid-template-columns:1fr 54px 50px 54px;padding-block:2px}
+  .stepper b,.letter{text-align:center;font-size:21px}.stepper span{font-size:18px;font-weight:700}
+  #dock .letter button{width:100%;min-height:42px}.letter b{display:block;line-height:1.6;font-size:25px}
+  #dock .number{font-size:clamp(36px,10vw,51px);font-style:italic;color:#ffe060;letter-spacing:.03em}
+  .standing{padding:6px 0;border-bottom:1px solid #8fdcff40;font-size:clamp(13px,3.8vw,18px)}
+  .standing small{color:#c2e3ff}.standing.current{color:#ffdd68}
+  #dock[data-view=flight]{overflow:hidden;gap:clamp(6px,1.6dvh,16px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .pilotbox{display:grid;gap:2px}.pilotbox strong{font-size:clamp(16px,4.5vw,23px)}.pilotbox small{color:#9eecff;font-weight:700}
+  #dock button#hold{min-width:78px;min-height:44px;font-size:15px}
+  .stats{font-size:16px}.stats b:first-child{color:#81f6ff}.stats b:last-child{font-style:italic}
+  #dock .charge{position:relative;overflow:hidden;text-align:center;font-size:14px;font-weight:800;background:#041430;border-radius:3px}
+  .charge i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#258cd8,#46eaff);transform:skew(-18deg);transform-origin:bottom;transition:width .09s linear}
+  .charge b{position:relative;line-height:25px;text-shadow:0 1px 2px #00295d,0 1px 4px #00295d}
+  #dock .controls{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(84px,1fr);gap:5%;flex:1 1 0;min-height:144px;align-items:center;touch-action:none}
+  #pad{position:relative;display:grid;place-items:center;align-self:stretch;touch-action:none;cursor:crosshair;isolation:isolate}
+  #pad::before,#pad::after,.stick{content:'';position:absolute;width:min(94%,27dvh);aspect-ratio:1;border-radius:50%;border:1px solid #abdfff8a;
+      background:repeating-conic-gradient(#65d8ff70 0deg 1.5deg,transparent 1.5deg 15deg);box-shadow:0 0 1rem #002846}
+  #pad::after{width:min(85%,24dvh);background:linear-gradient(147deg,#235a91,#061e43 80%);box-shadow:inset 0 2px 6px #0005;z-index:-1}
+  #pad::before{z-index:-2}
+  .stick{width:min(37%,10.25dvh);background:radial-gradient(circle at 32% 24%,#a7f6ff,#3a94d8 32%,#166abe 56%,#0e4081 83%);box-shadow:inset 0 -4px 4px #0c3769,0 7px 13px #020d2a9c}
+  .stick:after{content:'';position:absolute;inset:24%;border-radius:50%;border:2px solid #aeeaffab}
+  .powers{display:grid;gap:min(3.4dvh,20px);justify-items:center}
+  #dock .powers button{width:min(92%,13dvh);aspect-ratio:1;border-radius:50%;font-size:clamp(16px,4.4vw,22px);
+    letter-spacing:.08em;touch-action:none;box-shadow:inset 0 -4px #25528599,0 4px 0 4px #03183c,0 5px 0 5px #71ddffc9}
+  #dock button.power{background:linear-gradient(150deg,#ffe8ad,#ff9c41);color:#572718;border-color:#ffdd73}
+  #dock button.power.ready{background:#ffde55;box-shadow:inset 0 -4px #f4a512,0 0 0 5px #fff0a6,0 0 1.4rem #ff9f0d}
+  #dock button.focus[aria-pressed=true]{background:#4aeeff}
+  #dock[data-view=flight] .note{text-align:center;font-size:14px;color:#c8eaff}
+}
+@media (orientation:portrait) and (max-height:760px), (orientation:portrait) and (min-aspect-ratio:7/10) {
+  #dock #craft-info,#dock #mission-info{display:none}
+}
+@media (orientation:portrait) and (max-height:745px){
+  #dock{--space:6px;padding-top:9px;padding-bottom:max(9px,env(safe-area-inset-bottom,0px))}
+  #dock button,#dock .crew button,#dock .tracks button{min-height:41px}
+  #dock .note{font-size:13px;line-height:1.45}
+  #dock[data-view=flight] .note,#armament{display:none}
+  #dock[data-view=flight]{gap:5px}
+  .stats{font-size:14px}
+  #dock .powers button{width:min(72%,12dvh)}
+}
+@container console (min-width:510px) {
+  #dock .crew{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #dock .crew button{font-size:16px;padding-inline:6px 2px;letter-spacing:0}
+}
+@media (orientation:portrait) and (max-height:540px) {
+  #dock[data-view=flight]{overflow:hidden}
+  #dock[data-view=flight] .stats,#dock[data-view=flight] .pilotbox small{display:none}
+}
+/* 與瀏覽器工具列、頂部瀏海及底部手勢區共存。以真正可用的控制區為準。 */
+@container console (max-height:500px) {
+  #dock #craft-info,#dock #mission-info{display:none}
+}
+@container console (max-height:414px) {
+  #dock button,#dock button.primary{min-height:43px}
+  #dock #armament,#dock[data-view=flight] .note{display:none}
+  #dock .powers{gap:14px}
+  #dock .powers button{width:min(84%,11.8dvh,33cqh)}
+  #dock .controls{min-height:0}
+}
+@container console (max-height:345px) {
+  #dock .note{font-size:13px;line-height:1.4}
+  #dock .readout h2{font-size:19px}
+  #dock .crew button,#dock button{min-height:41px}
+  #dock #pad::before{width:min(92%,50cqh)}
+  #dock #pad::after{width:min(83%,44cqh)}
+  #dock .stick{width:min(35%,18cqh)}
+  #dock .powers button{width:min(86%,12dvh,26cqh)}
+}
+@container console (max-height:322px) {
+  #dock[data-view=select] .readout{display:none}
+}
+@container console (max-height:275px){
+  #dock[data-view=flight] .stats{display:none}
+  #dock[data-view=flight] .pilotbox small.warn{display:block}
+  #dock .powers{display:flex;flex-direction:column;gap:11px;align-items:center}
+  #dock .powers button{width:min(86%,10dvh,24cqh);font-size:14px}
+}
+
+  </style>
+</head>
+<body>
+  <main id="deck" aria-label="星翼四重奏">
+    <div id="frame">
+      <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="星翼四重奏遊戲。方向鍵移動，按 Enter 出擊，H 查看操作，M 進入音樂室。">請使用支援 WebGL 2 的瀏覽器。</canvas>
+      <div id="status">
+        <img class="logo" src="logo.webp" width="2172" height="724" style="height:auto" alt="星翼四重奏">
+        <section class="plate">
+          <div class="label"><strong id="message" role="status">啟動機庫</strong><span id="amount">0%</span></div>
+          <progress id="load" aria-label="下載進度" max="100" value="0"></progress>
+          <p id="hint">正在準備遊戲與原創配樂</p>
+          <button id="retry" hidden>重新載入</button>
+        </section>
+        <div class="tip"><span id="tip">戰機自動開火。守住機心的白點，讓敵彈擦過外圈。</span><span>STARWING QUARTET</span></div>
+      </div>
+      <noscript><div id="fallback">請啟用 JavaScript，再重新載入《星翼四重奏》。</div></noscript>
+    </div>
+    <div id="bar">
+      <div id="brand"><i></i>星翼四重奏<small>STARWING QUARTET</small></div>
+      <nav aria-label="遊戲控制">
+        <button id="guide" aria-label="飛行指南" title="飛行指南 H" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14"/></svg><span>指南</span></button>
+        <button id="mute" aria-label="靜音" aria-pressed="false" title="靜音" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id="waves" d="M16 8q3 4 0 8m3-11q5 7 0 14"/></svg><span>靜音</span></button>
+        <button id="full" aria-label="切換全螢幕" title="切換全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>全螢幕</span></button>
+        <a href="credits.html" target="_blank" rel="noopener" aria-label="製作與授權" title="製作與授權"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg><span>製作與授權</span></a>
+      </nav>
+    </div>
+    <section id="dock" aria-label="直屏飛行控制" hidden></section>
+    <section id="boarding"><small>STARWING　/　FLIGHT SCHOOL</small><b>第一次出擊</b><p>建議選小藍，搭配「流光」和「新手」難度。她的星盾能在關鍵時刻替你擋下一擊。</p><p>直拿時推動下方搖桿，橫拿可放大戰場並直接拖動戰機。保護機身的白點，擦過敵彈就能蓄力。</p></section>
+  </main>
+  <script src="index.js"></script>
+  <script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const cfg = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13724592,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const view = $('canvas'), frame = $('frame'), overlay = $('status');
+  const guide = $('guide'), mute = $('mute'), full = $('full'), retry = $('retry');
+  let command, started = false, failed = false, prior = 0, mode = 'boot', muted = false;
+  const totalSize = Object.values(cfg.fileSizes).reduce((sum, n) => sum + n, 0);
+  const describe = bytes => (bytes / 1048576).toFixed(1) + ' MB';
+  const refresh = () => {
+    if (!command || !started || failed) return;
+    mute.disabled = false;
+    guide.disabled = !['title','select','flight','pause','help'].includes(mode);
+    guide.querySelector('span').textContent = mode === 'help' ? '返回' : '指南';
+    guide.setAttribute('aria-label', mode === 'help' ? '關閉指南' : '飛行指南');
+  };
+  function problem(message, text) {
+    if (failed) return;
+    failed = true;
+    $('boarding').hidden = dock.hidden = true;
+    overlay.hidden = false;
+    overlay.classList.add('failed');
+    $('message').textContent = message;
+    $('hint').textContent = text;
+    $('amount').hidden = $('load').hidden = true;
+    $('tip').textContent = '遊戲在你的瀏覽器運行，不需登入。';
+    retry.hidden = false;
+    guide.disabled = mute.disabled = true;
+  }
+  function progress(loaded, total) {
+    if (failed || started) return;
+    const bytes = total > 0 ? total : totalSize;
+    const amount = Math.max(prior, Math.min(100, Math.floor(loaded * 100 / bytes)));
+    prior = amount;
+    $('amount').textContent = amount + '%';
+    $('load').value = amount;
+    $('message').textContent = amount >= 100 ? '戰機整備中' : '載入遊戲';
+    $('hint').textContent = amount >= 100 ? '初次啟動正在準備 3D 場景' : describe(Math.min(loaded,bytes)) + '  /  ' + describe(bytes);
+  }
+  function showGame() {
+    if (started || failed) return;
+    started = true;
+    overlay.hidden = true;
+    view.focus({preventScroll:true});
+    $('boarding').hidden = true;
+    syncLayout();
+    refresh();
+  }
+  window.QuartetShell = {
+    bindControls(callback) { command = callback; refresh(); },
+    panel(screen,data) {
+      if (sizeMode() && !failed && mode===screen) updatePanel(screen,JSON.parse(data));
+    },
+    state(screen) {
+      mode = screen;
+      if (screen!=='flight') resetPad=()=>{};
+      frame.dataset.screen = screen;
+      if (screen === 'title') requestAnimationFrame(() => requestAnimationFrame(showGame));
+      refresh();
+    }
+  };
+  const call = (action,...values) => {
+    if (!command || !started || failed) return;
+    if (['guide','press','mute'].includes(action)) view.focus({preventScroll:true});
+    command(action,...values);
+  };
+  // The portrait console sends the same touch points as the canvas menus.
+const dock = $('dock');
+const compact = matchMedia('(orientation:portrait) and (max-width:1024px)');
+const sizeMode = () => compact.matches && !document.fullscreenElement && !document.webkitFullscreenElement;
+const crew = ['小藍','小PLUME','小MUSE','小DEEPSEEK'];
+const types = ['流光','赤霄','紫電'], levels = ['新手','街機','極限'];
+const set = (id,value) => { const el=$(id); if(el && el.textContent!==String(value)) el.textContent=value; };
+const padScore = n => String(n).padStart(9,'0');
+const node = (tag,cls='',value='',id='') => {
+  const el=document.createElement(tag);
+  el.className=cls;
+  if(value!=='') el.textContent=value;
+  if(id) el.id=id;
+  return el;
+};
+const put = (...items) => dock.append(...items);
+const line = (cls,...children) => {const el=node('div',cls); el.append(...children); return el;};
+const title = (name,sub) => line('readout',node('h2','',name),node('small','',sub));
+function hit(label,x,y,cls='',id='') {
+  const el=node('button',cls,label,id);
+  const source=mode;
+  el.onclick=() => {if(mode===source) call('press',source,x,y)};
+  return el;
+}
+const infoLine = (value,id='')=>node('p','note',value,id);
+function stepper(label,x0,x1,y,id) {
+  const left=hit('−',x0,y), right=hit('＋',x1,y);
+  left.setAttribute('aria-label',label+'減少');
+  right.setAttribute('aria-label',label+'增加');
+  return line('stepper',node('span','',label),left,node('b','','',id),right);
+}
+function setupPanel(page,d){
+  dock.replaceChildren();
+  dock.dataset.view=page;
+  dock.scrollTop=0;
+  const back=hit('返回',1112,685,'soft','panel-back');
+  switch (page) {
+    case 'title':
+      put(title('整備完成','STARWING  /  01'),infoLine('初次出擊，推薦小藍、流光和新手難度。','home-tip'),
+          hit('出擊　›',168,286,'gold primary','sortie'),
+          line('pair',hit('飛行指南',166,340),hit('音樂室',166,451)),
+          line('pair',hit('本機排行',166,398),hit('設定',166,510)),
+          hit('製作資訊',166,566,'soft'),infoLine('直拿用搖桿。橫拿可放大戰場，直接拖曳。'));
+      break;
+    case 'select': {
+      const loadout=line('crew',...crew.map((v,i)=>hit(v,78+i*102,584,'pick','crew'+i)));
+      const choices=line('models',...types.map((v,i)=>hit(v,598+i*252,402,'pick','jet'+i)));
+      put(title('出擊編隊','SORTIE'),loadout,infoLine('','trait'),choices,
+          infoLine('','armament'),infoLine('','craft-info'),line('pair split',hit('',788,595,'cycle','route'),hit('',975,595,'cycle','difficulty')),
+          line('pair action',hit('返回',76,40,'soft'),hit('起飛　›',1120,589,'gold','launch')),infoLine('','mission-info'));
+      break;
+    }
+    case 'music':
+      put(title('音樂室','09 TRACKS'),line('album',node('b','','','playing'),node('small','','','timer')),
+          line('pair',hit('返回',69,45,'soft'),hit('',210,597,'gold','toggle-song')),
+          line('tracks',...d.songs.map((song,i)=>hit(('0'+(i+1))+'　'+song,860,119+i*60,'pick','song'+i))));
+      break;
+    case 'help':
+      put(title('飛行指南','FLIGHT MANUAL'),
+          infoLine('推動下方搖桿飛行，戰機會自動開火。按住「慢飛」穿過狹窄的空隙。'),
+          infoLine('保護機身的白點，讓外圈擦過敵彈。能量滿了就按「爆發」，清除敵彈並短暫無敵。'),
+          infoLine('P 增加火力，W 召喚僚機，＋ 修復機身。看到橙色虛線，趁光束亮起前橫移。'),
+          line('pair action',back,hit(d.next,637,609,'gold')));
+      break;
+    case 'settings':
+      put(title('設定','OPTIONS'),stepper('音樂',520,927,195,'music-level'),stepper('音效',520,927,268,'sfx-level'),
+          stepper('震動',520,927,341,'shake-level'),line('pair',hit('',861,414,'','flash-toggle'),hit('',861,488,'','assist-toggle')),
+          hit('返回',774,560,'gold','settings-return'));
+      break;
+    case 'pause':
+      put(title('已暫停','PAUSE'),infoLine(d.pilot+'　/　'+d.ship+'　·　'+d.level+'　·　'+d.mission),hit('繼續飛行',630,267,'gold primary','resume'),
+          line('pair',hit('飛行指南',640,333),hit('設定',635,398)),hit('回標題',626,466,'soft','quit-flight'));
+      break;
+    case 'continue':
+      put(title('再飛一次？','CONTINUE'),node('strong','number','','count'),infoLine('剩餘 '+d.left+' 次續關。原地復飛，補滿僚機和能量。'),
+          line('pair action',hit('放棄',141,688,'soft'),hit('續關　›',624,593,'gold')));
+      break;
+    case 'name':
+    case 'results': {
+      const win=d.won?(d.practice?'練習完成':'全關突破'):'作戰結束';
+      put(title(win,d.won?'MISSION COMPLETE':'RESULT'),node('strong','number',padScore(d.score)),
+          infoLine('第 '+d.stage+' 關　·　擊墜 '+d.kills+'　·　擦彈 '+d.graze));
+      if (page==='name') {
+        put(infoLine('新紀錄第 '+(d.place+1)+' 名　／　輸入代號'));
+        const boxes=line('models');
+        for (let i=0;i<3;i++){
+          const inc=hit('＋',880+101*i,323),dec=hit('−',880+101*i,462);
+          inc.setAttribute('aria-label','第 '+(i+1)+' 碼下一字');
+          dec.setAttribute('aria-label','第 '+(i+1)+' 碼上一字');
+          boxes.append(line('letter',inc,node('b','','','letter'+i),dec));
+        }
+        put(boxes);
+      }
+      put(line('pair',hit(page==='name'?'存名再戰':'同機再戰',112,687),hit(page==='name'?'確認':'回標題',1126,685,'gold')));
+      break;
+    }
+    case 'ranks':
+    case 'result_ranks':
+      put(title('本機排行','HIGH SCORES'));
+      if (!d.rows.length) put(infoLine('戰役或連戰達到 1,000 分，就能留下第一筆飛行紀錄。'));
+      d.rows.forEach((r,i)=>put(line('standing'+(i===d.place?' current':''),node('b','',('0'+(i+1))+'　'+r.name),
+        node('small','',levels[r.level]+' · '+(r.route===2?'連戰':'戰役')+' '+(r.won?'ALL':r.stage)),node('b','',padScore(r.score)))));
+      if(!d.saved)put(infoLine('紀錄只在本次遊戲內保留。'));
+      put(page==='result_ranks'?line('pair',hit('同機再戰',110,687),back):back);
+      break;
+    case 'credits':
+      put(title('製作資訊','STARWING QUARTET'),infoLine('遊戲使用 Godot 製作。機師、標題和機庫以 AI 輔助創作。'),
+          infoLine('片頭曲《起飛的約定》由 Sound 生成。其餘八首為本作的 FM 合成器配樂。'));
+      {const a=node('a','more','完整飛行手冊與授權　↗');a.href='credits.html';a.target='_blank';a.rel='noopener';put(a);}
+      put(back);
+      break;
+    case 'flight': {
+      const pause=node('button','soft','Ⅱ　暫停','hold');
+      pause.onclick=()=>call('pause');
+      const area=node('div','pad','','pad');
+      area.setAttribute('aria-label','滑動搖桿控制方向');
+      const stick=node('div','stick','','stick');
+      area.append(stick);
+      const slow=node('button','focus','慢飛','focus');
+      const cast=node('button','power','爆發','cast');
+      put(line('boardtop',line('pilotbox',node('strong','','','zone'),node('small','','','pilot')),pause),
+          line('stats',node('b','','','hp'),node('b','','','pw'),node('b','','','score')),
+          line('charge',node('i','','','energy'),node('b','','','energy-label')),
+          line('controls',area,line('powers',cast,slow)),infoLine('左手滑動搖桿，右手按住慢飛。','flight-tip'));
+      playControls(area,stick,slow,cast);
+      break;
+    }
+  }
+}
+const activate=(id,value)=>$(id).setAttribute('aria-pressed',String(value));
+function updatePanel(page,d) {
+  if (dock.dataset.view!==page) setupPanel(page,d);
+  switch(page) {
+    case 'title':
+      set('home-tip',d.attract?'輕觸任一選項回到標題。':(d.best?'最高分　'+padScore(d.best):'初次出擊，推薦小藍、流光和新手難度。'));
+      break;
+    case 'select':
+      crew.forEach((_,i)=>activate('crew'+i,i===d.pilot));
+      types.forEach((_,i)=>activate('jet'+i,i===d.ship));
+      set('trait',d.talent+'　'+d.trait);
+      set('armament',d.weapon+'　／　'+d.limit);
+      set('craft-info',d.details);
+      set('mission-info',d.mission.startsWith('練習')?'單關練習不計入本機排行。':d.mission==='頭目連戰'?'滿火力、雙僚機、滿能量，挑戰五位頭目。':['五格生命，保留主砲等級，過關修復兩格。','標準彈速，過關修復一格。','敵彈加速，過關不會修復。'][d.level]);
+      set('route',d.mission+'　›');
+      set('difficulty',levels[d.level]+'　›');
+      break;
+    case 'name':
+      for(let i=0;i<3;i++) set('letter'+i,d.name[i]);
+      break;
+    case 'settings':
+      for(const key of ['music','sfx','shake']) set(key+'-level',d[key]);
+      set('flash-toggle','閃光　'+(d.flash?'開啟':'關閉'));
+      set('assist-toggle','提示　'+(d.assist?'開啟':'關閉'));
+      break;
+    case 'continue': set('count',d.n); break;
+    case 'music':
+      d.songs.forEach((_,i)=>activate('song'+i,d.song===i));
+      set('playing',d.songs[d.song]);
+      set('timer',d.time+'  /  '+d.length);
+      set('toggle-song',d.paused?'繼續播放':'暫停播放');
+      break;
+    case 'flight':
+      set('zone','0'+d.zone+'　'+(d.boss||d.stage));
+      const danger=d.beam!==undefined;
+      $('pilot').classList.toggle('warn',danger);
+      set('pilot',danger?(d.beam>0?'光束鎖定　'+(Math.ceil(d.beam*10)/10).toFixed(1)+' 秒後發射':'光束發射　避開亮線'):d.name+'　／　'+d.talent);
+      set('flight-tip',d.tip===undefined?'':d.tip||'左手滑動搖桿，右手按住慢飛。');
+      set('hp','機體　'+d.hp+'/5');
+      set('pw','P '+d.level+'　W '+d.wings);
+      set('score',padScore(d.score));
+      $('energy').style.width=d.energy+'%';
+      const status=d.shield>0?'護盾 '+d.shield.toFixed(1)+'s':d.wait?'進場保留能量':d.energy+'%';
+      set('energy-label',d.limit+'　'+(d.cast?'發動中':d.ready?'就緒':status));
+      set('cast',d.cast?'發動中':d.wait?'待命':'爆發');
+      activate('focus',d.focus);
+      $('cast').classList.toggle('ready',d.ready);
+      $('cast').setAttribute('aria-disabled',String(!d.ready));
+      break;
+  }
+}
+let resetPad=()=>{};
+function playControls(area,stick,slow,cast){
+  let origin=null,driver=-1,brake=-1;
+  const steer=(x,y)=>{
+    const r=Math.hypot(x,y), f=r<.09?0:1/Math.max(1,r);
+    stick.style.transform='translate('+x*f*73+'%,'+y*f*73+'%)';
+    call('steer','flight',x*f,y*f);
+  };
+  function release() {
+    origin=null;driver=brake=-1;
+    steer(0,0);call('focus',false);
+  }
+  resetPad=release;
+  area.onpointerdown=e=>{
+    if(driver>=0 || e.button!==0) return;
+    e.preventDefault();
+    driver=e.pointerId;
+    origin=[e.clientX,e.clientY];
+    area.setPointerCapture(driver);
+    steer(0,0);
+  };
+  area.onpointermove=e=>{
+    if(e.pointerId!==driver || !origin) return;
+    e.preventDefault();
+    const radius=Math.min(area.clientWidth,area.clientHeight)*.29;
+    steer((e.clientX-origin[0])/radius,(e.clientY-origin[1])/radius);
+  };
+  area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
+    if(e.pointerId===driver) {driver=-1; origin=null; steer(0,0);}
+  };
+  slow.onpointerdown=e=>{
+    if(brake>=0 || e.button!==0) return;
+    e.preventDefault();
+    brake=e.pointerId;
+    slow.setPointerCapture(brake);
+    call('focus',true);
+  };
+  slow.onpointerup=slow.onpointercancel=slow.onlostpointercapture=e=>{
+    if(e.pointerId===brake) {brake=-1; call('focus',false);}
+  };
+  cast.onpointerdown=e=>{if(e.button===0){e.preventDefault();call('cast');}};
+  cast.onclick=e=>{if(e.detail===0)call('cast');};
+  slow.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();call('focus',true);}};
+  slow.onkeyup=slow.onblur=()=>call('focus',false);
+}
+function syncLayout(){
+  if(!started||failed)return;
+  if(mode==='flight' && dock.hidden===sizeMode()){resetPad();call('pause');}
+  dock.hidden=!sizeMode();
+  dock.dataset.view='';
+  call('dock',sizeMode());
+}
+compact.addEventListener('change',syncLayout);
+document.addEventListener('fullscreenchange',syncLayout);
+document.addEventListener('webkitfullscreenchange',syncLayout);
+function leave(){
+  if(mode==='flight')resetPad();
+  call('pause');
+}
+window.addEventListener('pagehide',leave);
+
+  guide.onclick = () => call('guide');
+  mute.onclick = () => {
+    call('mute');
+    muted = !muted;
+    const label = muted ? '開啟聲音' : '靜音';
+    mute.querySelector('span').textContent = label;
+    mute.setAttribute('aria-label',label);
+    mute.setAttribute('aria-pressed',String(muted));
+    mute.title = label;
+    $('waves').setAttribute('d',muted ? 'M16 9l6 6m0-6-6 6' : 'M16 8q3 4 0 8m3-11q5 7 0 14');
+  };
+  const fit = frame.requestFullscreen || frame.webkitRequestFullscreen;
+  full.hidden = !fit || document.fullscreenEnabled === false;
+  full.onclick = async () => {
+    try {
+      await fit.call(frame);
+      view.focus({preventScroll:true});
+    } catch {
+      full.hidden = true;
+    }
+  };
+  retry.onclick = () => location.reload();
+  for (const b of [guide,mute,full]) b.addEventListener('mousedown',e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if(document.hidden) leave(); });
+  window.addEventListener('blur',leave);
+  view.addEventListener('contextmenu',event => event.preventDefault());
+  view.addEventListener('webglcontextlost', () => {
+    call('pause');
+    problem('顯示連線中斷','瀏覽器暫停了 3D 畫面。請關閉其他佔用顯示卡的程式，再重新載入。');
+  });
+  if (matchMedia('(pointer: coarse)').matches) $('tip').textContent='拖曳戰機移動，按住「慢」穿過彈幕，能量充滿後點「爆發」。';
+  if (location.protocol === 'file:') {
+    problem('請從網站開啟','瀏覽器需要透過網頁伺服器載入遊戲。請開啟線上版，或在電腦使用獨立執行檔。');
+    return;
+  }
+  if (typeof Engine === 'undefined') {
+    problem('引擎未能載入','請確認網路連線，再重新載入遊戲。');
+    return;
+  }
+  const missing = Engine.getMissingFeatures({threads:false});
+  if (missing.length) {
+    problem('這個瀏覽器缺少 3D 支援','請用新版 Chrome、Edge、Firefox 或 Safari 開啟，並確認已啟用 WebGL 2 和硬體加速。');
+    return;
+  }
+  // Render at the phone's useful resolution. Keep the same field of view and input transform.
+  if (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth,innerHeight) < 700) {
+    view.width = 960;
+    view.height = 540;
+  }
+  cfg.canvas = view;
+  cfg.canvasResizePolicy = 0;
+  cfg.focusCanvas = true;
+  cfg.onExit = () => problem('飛行已結束','重新載入即可回到標題畫面。');
+  cfg.onProgress = progress;
+  progress(0,totalSize);
+  const engine = new Engine(cfg);
+  engine.startGame().catch(() => problem('未能完成載入','請檢查網路連線與剩餘記憶體，關閉不需要的分頁後重試。'));
+  setTimeout(() => {
+    if (!started && !failed) {
+      $('hint').textContent='第一次載入較久。若進度持續不變，可重新載入。';
+      retry.hidden=false;
+    }
+  },80000);
+})();
+
+  </script>
+</body>
+</html>
