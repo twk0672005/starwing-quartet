@@ -429,6 +429,7 @@ body:has(#deck.flying){overflow:hidden;overscroll-behavior:none;padding:0}
   };
   // Menus send the same touch points as the canvas. Flight uses the engine’s stick input.
 const dock = $('dock');
+const portrait = matchMedia('(orientation:portrait)');
 const compact = matchMedia('(orientation:portrait) and (max-width:1024px)');
 const deck = $('deck');
 const touch = matchMedia('(pointer:coarse)');
@@ -618,7 +619,7 @@ function playControls(area,stick,slow,cast){
   function point(e){
     // In portrait the playfield is turned clockwise. Map motion back into game space.
     const rect=area.getBoundingClientRect();
-    return compact.matches ? [e.clientY-rect.top,rect.right-e.clientX] :
+    return portrait.matches ? [e.clientY-rect.top,rect.right-e.clientX] :
       [e.clientX-rect.left,e.clientY-rect.top];
   }
   function center(){
